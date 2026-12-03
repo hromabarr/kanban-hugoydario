@@ -1,0 +1,5 @@
+/bin/
+/.vscode/*
+!/.vscode/settings.json
+*.class
+/BD/kanban*

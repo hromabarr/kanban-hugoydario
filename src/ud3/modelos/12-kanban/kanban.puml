@@ -1,0 +1,77 @@
+ @startuml
+ hide methods
+ skinparam classAttributeIconSize 0
+
+ class Usuario <<Entity>> {
+   id: Long
+   username: String
+   email: String
+   nombreCompleto: String
+ }
+
+ class Tablero <<Entity>> {
+   id: Long
+   nombre: String
+   descripcion: String
+   archivado: boolean
+ }
+
+ class MiembroTablero <<Entity>> {
+   usuario: Usuario
+   tablero: Tablero
+   rol: RolTablero
+   fechaUnion: LocalDate
+ }
+
+ class Columna <<Entity>> {
+   id: Long
+   nombre: String
+   limiteWip: Integer
+ }
+
+ class Tarjeta <<Entity>> {
+   id: Long
+   titulo: String
+   descripcion: String
+   prioridad: Prioridad
+   fechaVencimiento: LocalDate
+   checklist: List<ItemChecklist>
+   camposPersonalizados: Map<String, String>
+ }
+
+ class Etiqueta <<Entity>> {
+   id: Long
+   nombre: String
+   colorHex: String
+ }
+
+ class Comentario <<Entity>> {
+   id: Long
+   texto: String
+   fecha: LocalDateTime
+ }
+
+ class ItemChecklist <<Embeddable>> {
+   texto: String
+   completado: boolean
+ }
+
+ class MiembroTableroId <<IdClass>>
+ enum Prioridad
+ enum RolTablero
+
+ Usuario "1" -- "0..*" MiembroTablero
+ Tablero "1" -- "0..*" MiembroTablero
+ Tablero "1" *-- "0..*" Columna : ordenadas
+ Columna "1" *-- "0..*" Tarjeta : ordenadas
+ Tablero "1" -- "0..*" Etiqueta
+ Tarjeta "0..*" -- "0..*" Etiqueta
+ Usuario "1" <-- "0..*" Tarjeta : creador
+ Usuario "0..*" -- "0..*" Tarjeta : asignados
+ Tarjeta "1" *-- "0..*" Comentario
+ Usuario "1" <-- "0..*" Comentario : autor
+ Tarjeta "1" *-- "0..*" ItemChecklist
+ Tarjeta ..> Prioridad
+ MiembroTablero ..> RolTablero
+ MiembroTablero .. MiembroTableroId
+ @enduml
